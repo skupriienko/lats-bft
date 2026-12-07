@@ -1,20 +1,61 @@
-# LATS-BFT Consensus Engine (`lats-bft-consensus-engine`)
+# lats-bft-consensus-engine
 
-[![OSS License](https://img.shields.io/static/v1?label=OSS%20License&message=Apache-2.0&color=blue)](LICENSE)
-[![Python](https://img.shields.io/static/v1?label=Python&message=3.11%2B&color=blue)](pyproject.toml)
+[![CI](https://github.com/skupriienko/lats-bft-consensus-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/lats-bft-consensus-engine/actions/workflows/ci.yml) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg) ![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-brightgreen.svg) ![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-purple.svg) ![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-green.svg) [![Try Live](https://img.shields.io/badge/Try%20Live-skupriienko.github.io%2F%23ai--lab-teal.svg)](https://skupriienko.github.io/#ai-lab)
 
-Zero-dependency consolidated multi-agent reasoning & consensus library (**OSS Apache-2.0**) combining 5 BWI architectures:
+Zero-dependency consolidated LATS UCT tree search, dialectical self-debate, 3f+1 BFT consensus, insectoid stigmergic swarm, and Agora PageRank epistemic reputation engine.
 
-1. **LATS (Language Agent Tree Search)**: UCT Monte-Carlo selection (`mean_reward + c * sqrt(ln(N_parent) / N_child)`), backpropagation, and best-path extraction.
-2. **Dialectical Self-Debate Engine**: Thesis / Antithesis / Synthesis rounds, convergence scoring, and `TWO_WAY_DOOR` vs `ONE_WAY_DOOR` escalation.
-3. **Decentralized BFT (3f+1) Consensus**: `N >= 3f + 1` Byzantine fault tolerance, `2f + 1` quorum verification, equivocation/double-vote detection, and reputation-weighted tallying.
-4. **Insectoid Swarm**: Stigmergic pheromone trail deposit, evaporation decay (`rho`), and quorum recruitment.
-5. **Agora Epistemic Reputation**: PageRank over agent endorsement graphs (`d = 0.85`) with deterministic convergence.
+## Why It Exists
 
-## Quickstart
+Multi-agent orchestration breaks down when agents hallucinate consensus or spin in unpruned search trees. `lats-bft-consensus-engine` provides mathematically grounded tree search, Byzantine fault tolerance, and reputation weighting in pure Python.
+
+## First-Principles Architecture
+
+- **LATS UCT Tree Search (`engine.py`)**: Computes Upper Confidence Bound for Trees (`uct_score`, `select_best_uct_child`), backpropagates rewards (`backpropagate_reward`), and extracts optimal paths (`extract_best_path`).
+- **Dialectical Self-Debate & 3f+1 BFT Consensus**: Evaluates thesis/antithesis debates (`evaluate_dialectical_debate`) and enforces Byzantine `3f + 1` quorum thresholds (`evaluate_bft_consensus`).
+- **Insectoid Stigmergic Swarm & Agora PageRank**: Steps pheromone-weighted swarm quorums (`step_stigmergic_swarm`) and computes epistemic reputation (`compute_agora_pagerank`).
+
+## Installation
 
 ```bash
-lats-bft-consensus-engine selftest --json
-lats-bft-consensus-engine version --json
-lats-bft-consensus-engine-mcp
+pip install "git+https://github.com/skupriienko/lats-bft-consensus-engine.git"
 ```
+
+## CLI Quickstart
+
+Available subcommands: `selftest`, `version`
+
+```bash
+lats-bft-consensus-engine --help
+lats-bft-consensus-engine selftest
+```
+
+## Python API Quickstart
+
+```python
+from lats_bft_consensus_engine import uct_score, evaluate_bft_consensus
+
+score = uct_score(value=0.8, visits=5, parent_visits=20)
+quorum = evaluate_bft_consensus(votes=["approve", "approve", "approve", "reject"])
+print(score, quorum)
+```
+
+## MCP Server Configuration
+
+Expose this toolkit over stdio JSON-RPC 2.0 (`MCP 2026-07-28`) via `lats-bft-consensus-engine-mcp`.
+
+Available MCP tools: `lats_select_uct`, `dialectical_evaluate`, `bft_evaluate_quorum`, `swarm_step_pheromone`, `agora_compute_reputation`
+
+```json
+{
+  "mcpServers": {
+    "lats-bft-consensus-engine": {
+      "command": "lats-bft-consensus-engine-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+## License
+
+Licensed under the **Apache-2.0** License. See [LICENSE](LICENSE) for full details.

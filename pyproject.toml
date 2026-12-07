@@ -53,8 +53,9 @@ lats-bft-consensus-engine = "lats_bft_consensus_engine.cli:main"
 lats-bft-consensus-engine-mcp = "lats_bft_consensus_engine.mcp_server:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/lats-bft-consensus-engine"
-Repository = "https://github.com/skupriienko/lats-bft-consensus-engine.git"
+Homepage = "https://skupriienko.github.io/"
+Repository = "https://github.com/skupriienko/lats-bft-consensus-engine"
+Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
 Issues = "https://github.com/skupriienko/lats-bft-consensus-engine/issues"
 
 [tool.setuptools.packages.find]
