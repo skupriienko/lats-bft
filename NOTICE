@@ -1,0 +1,8 @@
+lats-bft-consensus-engine
+Copyright 2026 Serhii Kupriienko
+
+This product includes software developed for multi-agent reasoning,
+LATS UCT tree search, dialectical self-debate, Byzantine Fault Tolerant
+(3f+1) consensus, stigmergic swarm quorums, and Agora PageRank reputation.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).

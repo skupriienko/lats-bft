@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lats-bft-consensus-engine"
+version = "1.0.0"
+description = "Zero-dependency Consolidated LATS UCT Tree Search, Dialectical Self-Debate, 3f+1 BFT Consensus, Insectoid Stigmergic Swarm & Agora PageRank Epistemic Reputation Engine"
+readme = "README.md"
+authors = [
+  { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
+]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+keywords = [
+  "lats",
+  "mcts",
+  "uct",
+  "bft",
+  "consensus",
+  "dialectical",
+  "swarm",
+  "stigmergy",
+  "pagerank",
+  "mcp"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Software Development :: Quality Assurance",
+  "Typing :: Typed"
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-cov>=5.0.0",
+  "ruff>=0.4.0",
+  "mypy>=1.10.0",
+  "build>=1.2.0"
+]
+
+[project.scripts]
+lats-bft-consensus-engine = "lats_bft_consensus_engine.cli:main"
+lats-bft-consensus-engine-mcp = "lats_bft_consensus_engine.mcp_server:main"
+
+[project.urls]
+Homepage = "https://github.com/skupriienko/lats-bft-consensus-engine"
+Repository = "https://github.com/skupriienko/lats-bft-consensus-engine.git"
+Issues = "https://github.com/skupriienko/lats-bft-consensus-engine/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lats_bft_consensus_engine = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-v --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "S"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
