@@ -38,4 +38,4 @@ __all__ = [
     "uct_score",
 ]
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"

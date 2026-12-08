@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from lats_bft_consensus_engine import (
+from lats_bft import (
     DoorType,
     LatsNode,
     compute_agora_pagerank,

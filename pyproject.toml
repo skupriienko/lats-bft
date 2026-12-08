@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lats-bft-consensus-engine"
-version = "1.0.0"
-description = "Zero-dependency Consolidated LATS UCT Tree Search, Dialectical Self-Debate, 3f+1 BFT Consensus, Insectoid Stigmergic Swarm & Agora PageRank Epistemic Reputation Engine"
+name = "lats-bft"
+version = "1.0.1"
+description = "Stop multi-agent loops and hallucinated consensus: zero-dependency LATS UCT tree search, dialectical self-debate, 3f+1 BFT consensus, stigmergic swarm, and Agora PageRank."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -49,20 +49,20 @@ dev = [
 ]
 
 [project.scripts]
-lats-bft-consensus-engine = "lats_bft_consensus_engine.cli:main"
-lats-bft-consensus-engine-mcp = "lats_bft_consensus_engine.mcp_server:main"
+lats-bft = "lats_bft.cli:main"
+lats-bft-mcp = "lats_bft.mcp_server:main"
 
 [project.urls]
 Homepage = "https://skupriienko.github.io/"
-Repository = "https://github.com/skupriienko/lats-bft-consensus-engine"
+Repository = "https://github.com/skupriienko/lats-bft"
 Interactive_Lab = "https://skupriienko.github.io/#ai-lab"
-Issues = "https://github.com/skupriienko/lats-bft-consensus-engine/issues"
+Issues = "https://github.com/skupriienko/lats-bft/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-lats_bft_consensus_engine = ["py.typed"]
+lats_bft = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

@@ -6,8 +6,8 @@ import io
 import json
 from pathlib import Path
 
-from lats_bft_consensus_engine.cli import main as cli_main
-from lats_bft_consensus_engine.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
+from lats_bft.cli import main as cli_main
+from lats_bft.mcp_server import MCP_PROTOCOL_VERSION, serve_stdio
 
 
 def test_cli_end_to_end(tmp_path: Path, capsys: object) -> None:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from lats_bft_consensus_engine import (
+from lats_bft import (
     DoorType,
     LatsNode,
     backpropagate_reward,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from lats_bft_consensus_engine import compute_agora_pagerank, evaluate_bft_consensus, step_stigmergic_swarm
+from lats_bft import compute_agora_pagerank, evaluate_bft_consensus, step_stigmergic_swarm
 
 
 def test_property_bft_quorum_formula_for_n_1_to_20() -> None:

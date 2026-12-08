@@ -20,8 +20,8 @@ from .models import DoorType
 
 MCP_PROTOCOL_VERSION = "2026-07-28"
 MAX_MESSAGE_BYTES = 4 * 1024 * 1024  # 4 MiB stdio frame guard
-SERVER_NAME = "lats-bft-consensus-engine"
-SERVER_VERSION = "1.0.0"
+SERVER_NAME = "lats-bft"
+SERVER_VERSION = "1.0.1"
 
 _TOOLS: list[dict[str, Any]] = [
     {
@@ -279,7 +279,7 @@ def serve_stdio(stdin: BinaryIO | None = None, stdout: BinaryIO | None = None) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entrypoint for lats-bft-consensus-engine-mcp."""
+    """Entrypoint for lats-bft-mcp."""
     _ = argv
     return serve_stdio()
 

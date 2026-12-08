@@ -1,4 +1,4 @@
-"""CLI entrypoint for lats-bft-consensus-engine."""
+"""CLI entrypoint for lats-bft."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .engine import (
 )
 from .models import DoorType, LatsNode
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 def _run_selftest() -> dict[str, Any]:
@@ -73,7 +73,7 @@ def _run_selftest() -> dict[str, Any]:
 def main(argv: list[str] | None = None) -> int:
     """Run the LATS-BFT Consensus Engine CLI."""
     parser = argparse.ArgumentParser(
-        prog="lats-bft-consensus-engine",
+        prog="lats-bft",
         description="LATS UCT, Dialectical Self-Debate, 3f+1 BFT, Insectoid Swarm & Agora PageRank",
     )
     sub = parser.add_subparsers(dest="command", required=True)
@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if st["ok"] else 1
 
     if args.command == "version":
-        print(json.dumps({"name": "lats-bft-consensus-engine", "version": VERSION, "license": "Apache-2.0"}, indent=2))
+        print(json.dumps({"name": "lats-bft", "version": VERSION, "license": "Apache-2.0"}, indent=2))
         return 0
 
     return 1

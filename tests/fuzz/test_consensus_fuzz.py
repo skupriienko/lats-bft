@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import random
 
-from lats_bft_consensus_engine import compute_agora_pagerank, evaluate_bft_consensus, step_stigmergic_swarm
-from lats_bft_consensus_engine.mcp_server import MAX_MESSAGE_BYTES, handle_raw_line
+from lats_bft import compute_agora_pagerank, evaluate_bft_consensus, step_stigmergic_swarm
+from lats_bft.mcp_server import MAX_MESSAGE_BYTES, handle_raw_line
 
 
 def test_fuzz_consensus_engines_never_crash() -> None:
