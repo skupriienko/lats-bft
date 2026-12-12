@@ -20,7 +20,7 @@ from .engine import (
 )
 from .models import DoorType, LatsNode
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 
 def _run_selftest() -> dict[str, Any]:
