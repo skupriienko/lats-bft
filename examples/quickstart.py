@@ -35,7 +35,9 @@ def main() -> None:
         synthesis_score=0.88,
         door_type=DoorType.TWO_WAY_DOOR,
     )
-    print(f"Dialectical: converged={debate.converged}, winner={debate.winning_position}, escalation={debate.escalation}")
+    print(
+        f"Dialectical: converged={debate.converged}, winner={debate.winning_position}, escalation={debate.escalation}"
+    )  # noqa: E501
 
     # 3. 3f+1 BFT Consensus with equivocation detection
     bft = evaluate_bft_consensus(
