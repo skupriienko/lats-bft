@@ -4,8 +4,7 @@
 
 **Stop multi-agent loops and hallucinated consensus before they ship.** `lats-bft` gives Python orchestrators five deterministic, zero-dependency reasoning and consensus primitives—LATS UCT tree search, dialectical self-debate, `3f+1` Byzantine Fault Tolerant quorum evaluation, stigmergic swarm recruitment, and Agora PageRank epistemic reputation—exposed as a library, CLI, and MCP (`2026-07-28`) stdio server.
 
-## Why It Exists
-
+## The Problem
 Multi-agent systems fail in predictable ways:
 - **Unpruned search trees** burn tokens repeating low-reward branches instead of balancing exploration and exploitation.
 - **Naive majority voting** breaks when a single faulty or adversarial agent equivocates (votes for two proposals in the same round).
@@ -19,7 +18,11 @@ Multi-agent systems fail in predictable ways:
 pip install "git+https://github.com/skupriienko/lats-bft.git"
 ```
 
-## CLI Quickstart
+## Quickstart
+
+Overview of this section for `lats-bft`.
+
+### CLI
 
 ```bash
 lats-bft --help
@@ -93,6 +96,16 @@ Available MCP tools: `lats_select_uct`, `dialectical_evaluate`, `bft_evaluate_qu
 - **Insectoid Stigmergic Swarm**: Applies `(1 - rho) * tau + deposit` evaporation/deposit updates, computes Shannon entropy over trail shares, and detects dominant-trail quorum recruitment.
 - **Agora PageRank**: Damped power-iteration (`damping=0.85`, `tol=1e-7`) over directed agent endorsement graphs with dangling-node redistribution.
 - **Specification**: See [docs/spec.md](docs/spec.md).
+
+## Competitive Comparison Matrix
+
+| Capability | `lats-bft` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
+| :--- | :--- | :--- | :--- | :--- |
+| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
+| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
+| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
+| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
+| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
 
 ## When NOT to Use
 
