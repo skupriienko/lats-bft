@@ -20,8 +20,6 @@ pip install "git+https://github.com/skupriienko/lats-bft.git"
 
 ## Quickstart
 
-Overview of this section for `lats-bft`.
-
 ### CLI
 
 ```bash
@@ -99,13 +97,13 @@ Available MCP tools: `lats_select_uct`, `dialectical_evaluate`, `bft_evaluate_qu
 
 ## Competitive Comparison Matrix
 
-| Capability | `lats-bft` | Heavyweight SaaS / Platform | Ad-Hoc Scripts | Manual Process |
-| :--- | :--- | :--- | :--- | :--- |
-| Deterministic local execution | Yes | Cloud-dependent | Fragile | N/A |
-| Zero cloud lock-in | Yes | Vendor lock-in | Local only | N/A |
-| CLI & MCP stdio integration | Built-in | REST API / plugins | Custom wrapper | None |
-| Auditability & reproducibility | High (pure JSON I/O) | Opaque state | Variable | Low |
-| Setup overhead | Minimal (`pip install -e .`) | High | Medium | None |
+| Capability | `lats-bft` | `PBFT` (classic) | `Tendermint` | `HotStuff` / `HotStuff-2` | `RAP` / `ToT` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| LATS UCT Tree Search | Yes (`engine.py`) | No | No | No | Internal LM only |
+| `3f+1` BFT Quorum + Equivocation Check | Yes (in-memory) | Yes (network) | Yes (network) | Yes (network) | No |
+| Dialectical Debate + Door Escalation | Yes (`DoorType`) | No | No | No | No |
+| Stigmergic Swarm + Agora PageRank | Yes | No | No | No | No |
+| Zero External Runtime Dependencies | Yes (`stdlib`) | Daemon stack | Go / Cosmos | Rust / C++ | LLM SDKs |
 
 ## When NOT to Use
 

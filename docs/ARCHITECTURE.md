@@ -1,177 +1,110 @@
-# lats-bft — Architecture
+# Architecture — `lats-bft` (`v1.0.1`)
 
-## Overview
+`lats-bft` gives Python orchestrators five deterministic, zero-runtime-dependency reasoning and consensus primitives—**LATS UCT tree search**, **dialectical self-debate**, **`3f+1` Byzantine Fault Tolerant quorum evaluation**, **stigmergic swarm recruitment**, and **Agora PageRank epistemic reputation**—exposed as a strictly typed (`mypy --strict`) library, 7-subcommand CLI (`lats-bft`), and stdio JSON-RPC 2.0 MCP `2026-07-28` server (`lats-bft-mcp`) with a `4 MiB` frame guard.
 
-**Stop multi-agent loops and hallucinated consensus before they ship.** `lats-bft` gives Python orchestrators five deterministic, zero-dependency reasoning and consensus primitives—LATS UCT tree search, dialectical self-debate, `3f+1` Byzantine Fault Tolerant quorum evaluation, stigmergic swarm recruitment, and Agora PageRank epistemic reputation—exposed as a library, CLI, and MCP (`2026-07-28`) stdio server.
-
-`lats-bft` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
+## Five-Engine Reasoning & Consensus Pipeline
 
 ```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
+  Search Tree / Debate Scores / Agent Votes / Pheromone Trails / Endorsements
+                                    |
+                                    v
+  +-------------------------------------------------------------------------+
+  |  src/lats_bft/engine.py (Zero-Dependency Python 3.11+ Stdlib, mypy --strict) |
+  |  1. LATS UCT Search        -> uct_score / select_best_uct_child / backprop |
+  |  2. Dialectical Debate     -> evaluate_dialectical_debate (DoorType)    |
+  |  3. 3f+1 BFT Quorum        -> evaluate_bft_consensus (equivocator excl) |
+  |  4. Stigmergic Swarm       -> evaporation/deposit + Shannon entropy     |
+  |  5. Agora PageRank         -> damped power iteration (d=0.85, 1e-7)     |
+  +-------------------------------------------------------------------------+
+                                    |
+                                    v
+  +-------------------------------------------------------------------------+
+  |  cli.py (lats | debate | bft | swarm | agora | selftest | version)      |
+  |  lats-bft-mcp (stdio JSON-RPC 2.0, 2026-07-28, 4 MiB guard, 5 tools)    |
+  +-------------------------------------------------------------------------+
 ```
 
-## Module Layout
+## Module Breakdown & MCP Surface
 
-| Layer | Responsibility | Key Invariant |
+| Engine / Tool | Primary Symbols | Mathematical Contract |
 | :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+| **LATS UCT** (`lats_select_uct`) | `LatsNode`, `uct_score`, `select_best_uct_child`, `backpropagate_reward`, `extract_best_path` | `mean_reward + c * sqrt(ln(N_parent) / N_child)`; unvisited children prioritized (`inf`) |
+| **Dialectical Debate** (`dialectical_evaluate`) | `DoorType`, `evaluate_dialectical_debate` | `thesis_score`, `antithesis_score`, `synthesis_score` vs `convergence_threshold` (`0.70`) |
+| **`3f+1` BFT Quorum** (`bft_evaluate_quorum`) | `evaluate_bft_consensus` | `f = floor((N - 1) / 3)`, quorum `2f + 1`; equivocators excluded; optional `reputation_weights` |
+| **Stigmergic Swarm** (`swarm_step_pheromone`) | CLI `swarm` | `(1 - rho) * tau + deposit` update, Shannon entropy over trail shares, quorum recruitment |
+| **Agora PageRank** (`agora_compute_reputation`) | CLI `agora` | Damped power iteration (`damping=0.85`, `tol=1e-7`) with dangling-node redistribution |
 
-## Safety & Determinism Invariants
+## Escalation & Fault-Tolerance Semantics
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+1. **Dialectical Door Escalation:** Stalemates on `DoorType.TWO_WAY_DOOR` auto-arbitrate (`ARBITRATED_TWO_WAY_DOOR`). Stalemates on `DoorType.ONE_WAY_DOOR` halt and escalate to `WAITING_HUMAN`, preventing silent merges of irreversible changes.
+2. **Equivocator Exclusion (`3f+1` BFT):** Any `node_id` submitting `> 1` distinct proposal in the same view is recorded in `equivocators` and excluded from the vote tally before checking the `2f + 1` quorum threshold.
+3. **Reputation-Weighted Voting:** Optional `reputation_weights` produced by Agora PageRank allow orchestrators to down-weight consistently unreliable or hallucinating agents.
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## Failure Modes & Effects Analysis (AIAG-VDA FMEA)
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+| ID | Failure Mode | Effect | S | O | D | AP | Mitigation |
+| :--- | :--- | :--- | :-: | :-: | :-: | :-: | :--- |
+| LB-01 | Faulty agent double-votes (equivocates) | Split-brain or forged majority | 9 | 4 | 2 | High | `evaluate_bft_consensus()` excludes equivocators |
+| LB-02 | Irreversible stalemate auto-merged | Unrecoverable production mutation | 10 | 2 | 2 | High | `ONE_WAY_DOOR` escalates to `WAITING_HUMAN` |
+| LB-03 | Unvisited child starved in tree search | Suboptimal branch convergence | 7 | 4 | 2 | Med | `uct_score` assigns `inf` to unvisited nodes |
+| LB-04 | Mistaken for networked Raft/Tendermint daemon | Missing WAL / socket replication | 7 | 3 | 2 | Med | Document in-memory scope in README & ARCHITECTURE |
+| LB-05 | Oversized MCP stdio frame (`> 4 MiB`) | Host agent memory spike | 7 | 3 | 2 | Med | `lats-bft-mcp` enforces hard `4 MiB` frame guard |
+| LB-06 | Dangling node leaks probability mass in PageRank | Non-convergent reputation weights | 6 | 3 | 2 | Low | Explicit dangling-node redistribution in power iteration |
 
-## Deployment & Operational Model
+## Operational Runbook
 
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`lats-bft-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
+```bash
+# Install from Git / checkout
+pip install "git+https://github.com/skupriienko/lats-bft.git"
 
-## Verification Checklist
+# Verify installation and built-in self-test
+lats-bft selftest --json
+lats-bft version --json
 
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
+# Evaluate a 3f+1 BFT vote ledger
+lats-bft bft path/to/votes.json --json
 
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# lats-bft — Architecture
-
-## Overview
-
-**Stop multi-agent loops and hallucinated consensus before they ship.** `lats-bft` gives Python orchestrators five deterministic, zero-dependency reasoning and consensus primitives—LATS UCT tree search, dialectical self-debate, `3f+1` Byzantine Fault Tolerant quorum evaluation, stigmergic swarm recruitment, and Agora PageRank epistemic reputation—exposed as a library, CLI, and MCP (`2026-07-28`) stdio server.
-
-`lats-bft` is structured as a deterministic, local-first package exposing a clean Python API, command-line interface, and optional stdio JSON-RPC 2.0 MCP server. All core transformations operate on explicit JSON/typed inputs without hidden network calls or implicit background daemons.
-
-## High-Level Pipeline
-
-```text
-+-------------------+     +---------------------+     +----------------------+
-| CLI / MCP / API   | --> | Input Validation &  | --> | Core Deterministic   |
-| (JSON / typed)    |     | Normalization Layer |     | Engine / Algorithms  |
-+-------------------+     +---------------------+     +----------------------+
-                                                                 |
-                                                                 v
-+-------------------+     +---------------------+     +----------------------+
-| Verified Receipt  | <-- | Structured Output   | <-- | Parity / Fallback    |
-| & Exit Status     |     | (JSON / Markdown)   |     | (Rust or Pure Py)    |
-+-------------------+     +---------------------+     +----------------------+
+# Available CLI subcommands: lats, debate, bft, swarm, agora, selftest, version
 ```
 
-## Module Layout
+## Explicit Architectural Non-Goals
 
-| Layer | Responsibility | Key Invariant |
-| :--- | :--- | :--- |
-| Input / Models | Parse and validate caller payloads | Reject malformed schemas before execution |
-| Core Engine | Deterministic scoring, analysis, or transformation | Same input always yields identical output |
-| Parity / Native | Optional accelerated backend with pure-Python fallback | Identical semantics with or without native build |
-| CLI Adapter | Human- and script-friendly subcommands | Stable exit codes and machine-readable JSON |
-| MCP Server | Stdio JSON-RPC 2.0 tool exposure | Bounded line framing; no stdout log pollution |
-| Tests & Examples | Unit/contract tests and runnable quickstart | Verified locally via `pytest -q` |
+- **Not Networked Consensus Infrastructure:** In-memory mathematical evaluator, not a networked Raft, Tendermint, or HotStuff daemon with persistent WAL or socket transport.
+- **Not Massive-Graph Analytics:** Targets agent orchestration scales (tens to thousands of nodes/edges), not multi-million-node graph processing.
+- **Not for Single-Agent Linear Chains:** Plain function calls are simpler when there is no branching search, voting, or escalation gating.
 
-## Safety & Determinism Invariants
+## Packaging & Security Posture
 
-1. **No Hidden Side Effects**: Read/analysis commands do not mutate user files outside explicit output paths.
-2. **Bounded Resource Use**: Input sizes and stdio framing are validated before expensive processing.
-3. **Graceful Fallback**: Optional native extensions degrade cleanly to exact-parity pure Python.
-4. **Reproducible Outputs**: Outputs avoid volatile timestamps or random seeds unless explicitly requested.
-5. **Clear Scope Boundaries**: Non-goals and operational limits are documented under `When NOT to Use`.
+- Python `3.11+` with **zero external runtime dependencies** and `mypy --strict` typing.
+- Apache-2.0 licensed (`LICENSE`).
+- Zero outbound network calls; completely deterministic evaluation.
 
-## AIAG-VDA FMEA (Failure Mode and Effects Analysis)
+## Example Invocation
 
-| ID | Failure Mode | Effect | S | O | D | RPN | Mitigation |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| F1 | Malformed or missing input schema | Runtime exception or invalid result | 6 | 3 | 2 | 36 | Validate types and required fields at entry boundary |
-| F2 | Optional native core unavailable | Acceleration path skipped | 3 | 4 | 1 | 12 | Automatic fallback to exact-parity pure Python |
-| F3 | Oversized payload on CLI/MCP stdio | High memory usage or slow processing | 6 | 2 | 2 | 24 | Enforce bounded payload/line framing |
-| F4 | Empty or boundary input set | Division by zero or empty index error | 5 | 3 | 2 | 30 | Explicit empty-input guards with safe default reports |
-| F5 | Misinterpreted deterministic heuristic | Over-reliance outside tool scope | 4 | 3 | 2 | 24 | Document explicit non-goals in `README.md` |
-| F6 | Downstream parser mismatch | Automation pipeline breaks | 5 | 2 | 2 | 20 | Stable JSON schema keys and unit-tested contracts |
+```python
+from lats_bft import LatsNode, evaluate_bft_consensus, extract_best_path, select_best_uct_child
 
-## Deployment & Operational Model
-
-- **Local Development**: `pip install -e . --no-build-isolation --no-deps`
-- **CI / Headless Automation**: Invoke CLI with JSON arguments and check exit code.
-- **Agent / MCP Integration**: Configure stdio server command (`lats-bft-mcp` where provided) in MCP client config.
-- **Observability**: Deterministic structured JSON output enables diffing and regression tracking in CI.
-
-## Verification Checklist
-
-- Run `pytest -q` to verify core invariants and edge cases.
-- Run `examples/quickstart.py` (when present) to validate end-to-end API ergonomics.
-- Run `docs/spec.md` cross-checks (when present) for full domain specification alignment.
-- Verify no credentials, absolute local paths, or private data are embedded in outputs.
-
-## References
-
-- Repository README: `README.md`
-- Competitive Analysis: `docs/COMPETITIVE_RESEARCH.md`
-- Domain Specification: `docs/spec.md` (where present)
-
-## Preserved Prior Notes
-
-# lats-bft — Architecture
-
-`lats-bft` provides five deterministic, zero-dependency reasoning and consensus primitives for Python multi-agent orchestrators: LATS UCT tree search, dialectical self-debate, `3f+1` Byzantine Fault Tolerant quorum evaluation, stigmergic swarm recruitment, and Agora PageRank epistemic reputation.
-
-## System Topology
-
-```text
-Agent Proposals / Search Tree / Endorsement Graph
-  -> src/lats_bft/engine.py:
-       - LATS UCT (uct_score, select_best_uct_child, backpropagate_reward, extract_best_path)
-       - Dialectical Self-Debate (TWO_WAY_DOOR auto-arbitrate, ONE_WAY_DOOR -> WAITING_HUMAN)
-       - 3f+1 BFT Consensus (equivocator exclusion + optional reputation_weights)
-       - Stigmergic Swarm (evaporation/deposit + Shannon entropy)
-       - Agora PageRank (damping=0.85, tol=1e-7)
-  -> CLI (7 subcommands) / Stdio MCP Server (MCP 2026-07-28, 5 tools, 4 MiB guard)
+child_a = LatsNode(node_id="plan_a", state="refactor_api", visits=4, total_reward=3.2)
+root = LatsNode(node_id="root", state="init", visits=6, total_reward=4.0, children=[child_a])
+best = select_best_uct_child(root)
+bft = evaluate_bft_consensus(
+    votes=[
+        {"node_id": "n1", "proposal": "deploy_v2"},
+        {"node_id": "n2", "proposal": "deploy_v2"},
+        {"node_id": "n3", "proposal": "deploy_v2"},
+        {"node_id": "n4", "proposal": "deploy_v2"},
+        {"node_id": "n4", "proposal": "rollback"},
+    ],
+    total_nodes=4,
+)
+assert bft.winning_proposal == "deploy_v2" and "n4" in bft.equivocators
 ```
 
-## Failure Modes & Mitigations (FMEA)
+## Related Documentation
 
-| Failure Mode | Impact | Mitigation |
-| :--- | :--- | :--- |
-| Unpruned search tree loops | Token exhaustion | UCT balance of exploration/exploitation + unvisited-first rule |
-| Equivocating/faulty agent vote | Corrupted majority consensus | `3f+1` BFT flags & excludes `equivocators` |
-| Irreversible stalemate auto-merged | Production damage | `ONE_WAY_DOOR` escalates strictly to `WAITING_HUMAN` |
-| Oversized MCP frame | Memory exhaustion | 4 MiB frame guard in `lats-bft-mcp` |
-
-See also: [spec.md](spec.md) and [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md).
+- [README](../README.md)
+- [Specification](spec.md)
+- [Competitive Research](COMPETITIVE_RESEARCH.md)
+- [Quickstart Example](../examples/quickstart.py)
+- [License](../LICENSE)
+- [CLI Reference](../src/lats_bft/cli.py)
